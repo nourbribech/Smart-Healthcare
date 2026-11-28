@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  EHR & Insurance Billing service (SOAP 1.1, document/literal).
+  Simulated CNAM-like system: the nomenclature and rates are invented for the project.
+  Errors are returned as SOAP Faults (faultcode soap:Client / soap:Server,
+  detail = PATIENT_NOT_FOUND | ACT_NOT_FOUND | RIGHTS_EXPIRED | VALIDATION).
+-->
+<definitions name="EhrService"
+    targetNamespace="http://hopital.tn/ehr"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://hopital.tn/ehr"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- =========================== 1. TYPES =========================== -->
+  <types>
+    <xsd:schema targetNamespace="http://hopital.tn/ehr" elementFormDefault="qualified">
+
+      <!-- Reusable types -->
+      <xsd:simpleType name="CodeActe">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="C"/>    <!-- General consultation   80% -->
+          <xsd:enumeration value="CS"/>   <!-- Specialist consultation 80% -->
+          <xsd:enumeration value="URG"/>  <!-- Emergency consultation  80% -->
+          <xsd:enumeration value="B"/>    <!-- Laboratory tests        50% -->
+          <xsd:enumeration value="Z"/>    <!-- Radiology               50% -->
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:complexType name="FeuilleDeSoins">
+        <xsd:sequence>
+          <xsd:element name="numeroFeuille"    type="xsd:string"/>
+          <xsd:element name="patientId"        type="xsd:string"/>
+          <xsd:element name="codeActe"         type="tns:CodeActe"/>
+          <xsd:element name="medecinId"        type="xsd:string"/>
+          <xsd:element name="montant"          type="xsd:decimal"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="dateEmission"     type="xsd:dateTime"/>
+          <xsd:element name="signature"        type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Garantie">
+        <xsd:sequence>
+          <xsd:element name="codeActe"          type="tns:CodeActe"/>
+          <xsd:element name="libelle"           type="xsd:string"/>
+          <xsd:element name="tauxRemboursement" type="xsd:int"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- Operation 1: verifierDroitsCNAM -->
+      <xsd:element name="verifierDroitsCNAMRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="patientId" type="xsd:string"/>
+          <xsd:element name="codeActe"  type="tns:CodeActe"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="verifierDroitsCNAMResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="droitsOuverts"     type="xsd:boolean"/>
+          <xsd:element name="tauxRemboursement" type="xsd:int"/>
+          <xsd:element name="plafondRestant"    type="xsd:decimal"/>
+          <xsd:element name="message"           type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- Operation 2: emettreFeuilleDeSoins -->
+      <xsd:element name="emettreFeuilleDeSoinsRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="patientId" type="xsd:string"/>
+          <xsd:element name="codeActe"  type="tns:CodeActe"/>
+          <xsd:element name="medecinId" type="xsd:string"/>
+          <xsd:element name="montant"   type="xsd:decimal"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="emettreFeuilleDeSoinsResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="numeroFeuille"    type="xsd:string"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="dateEmission"     type="xsd:dateTime"/>
+          <xsd:element name="signature"        type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- Operation 3: consulterHistorique -->
+      <xsd:element name="consulterHistoriqueRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="patientId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterHistoriqueResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="feuille" type="tns:FeuilleDeSoins" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- Operation 4: comparerGaranties -->
+      <xsd:element name="comparerGarantiesRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="codeActeA" type="tns:CodeActe"/>
+          <xsd:element name="codeActeB" type="tns:CodeActe"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="comparerGarantiesResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="garantieA"     type="tns:Garantie"/>
+          <xsd:element name="garantieB"     type="tns:Garantie"/>
+          <xsd:element name="differenceTaux" type="xsd:int"/> <!-- tauxA - tauxB -->
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </types>
+
+  <!-- ========================== 2. MESSAGES ========================== -->
+  <message name="verifierDroitsCNAMIn">
+    <part name="parameters" element="tns:verifierDroitsCNAMRequest"/>
+  </message>
+  <message name="verifierDroitsCNAMOut">
+    <part name="parameters" element="tns:verifierDroitsCNAMResponse"/>
+  </message>
+
+  <message name="emettreFeuilleDeSoinsIn">
+    <part name="parameters" element="tns:emettreFeuilleDeSoinsRequest"/>
+  </message>
+  <message name="emettreFeuilleDeSoinsOut">
+    <part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/>
+  </message>
+
+  <message name="consulterHistoriqueIn">
+    <part name="parameters" element="tns:consulterHistoriqueRequest"/>
+  </message>
+  <message name="consulterHistoriqueOut">
+    <part name="parameters" element="tns:consulterHistoriqueResponse"/>
+  </message>
+
+  <message name="comparerGarantiesIn">
+    <part name="parameters" element="tns:comparerGarantiesRequest"/>
+  </message>
+  <message name="comparerGarantiesOut">
+    <part name="parameters" element="tns:comparerGarantiesResponse"/>
+  </message>
+
+  <!-- ========================= 3. PORT TYPE ========================= -->
+  <portType name="EhrPortType">
+    <operation name="verifierDroitsCNAM">
+      <input  message="tns:verifierDroitsCNAMIn"/>
+      <output message="tns:verifierDroitsCNAMOut"/>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <input  message="tns:emettreFeuilleDeSoinsIn"/>
+      <output message="tns:emettreFeuilleDeSoinsOut"/>
+    </operation>
+    <operation name="consulterHistorique">
+      <input  message="tns:consulterHistoriqueIn"/>
+      <output message="tns:consulterHistoriqueOut"/>
+    </operation>
+    <operation name="comparerGaranties">
+      <input  message="tns:comparerGarantiesIn"/>
+      <output message="tns:comparerGarantiesOut"/>
+    </operation>
+  </portType>
+
+  <!-- ========================== 4. BINDING ========================== -->
+  <binding name="EhrBinding" type="tns:EhrPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="verifierDroitsCNAM">
+      <soap:operation soapAction="http://hopital.tn/ehr/verifierDroitsCNAM"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <soap:operation soapAction="http://hopital.tn/ehr/emettreFeuilleDeSoins"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="consulterHistorique">
+      <soap:operation soapAction="http://hopital.tn/ehr/consulterHistorique"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="comparerGaranties">
+      <soap:operation soapAction="http://hopital.tn/ehr/comparerGaranties"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- ========================== 5. SERVICE ========================== -->
+  <service name="EhrService">
+    <port name="EhrPort" binding="tns:EhrBinding">
+      <soap:address location="http://localhost:8001/ehr"/>
+    </port>
+  </service>
+
+</definitions>

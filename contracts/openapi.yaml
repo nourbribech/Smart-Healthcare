@@ -69,7 +69,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PatientContactPatch'
             example:
-              phone: '+33 6 12 34 56 78'
+              phone: '+216 22 123 456'
               email: alice.martin@example.com
       responses:
         '200':
@@ -164,13 +164,13 @@ paths:
             examples:
               standard:
                 value:
-                  patientId: p-001
+                  patientId: P001
                   slotId: s-123
                   type: STANDARD
                   reason: Annual check-up
               emergency:
                 value:
-                  patientId: p-001
+                  patientId: P001
                   type: URGENCE
                   reason: Chest pain
       responses:
@@ -284,7 +284,7 @@ paths:
             schema:
               $ref: '#/components/schemas/AmbulanceDispatchCreate'
             example:
-              patientId: p-001
+              patientId: P001
               location:
                 address: 12 Rue de la Paix, Paris
                 latitude: 48.8698
@@ -370,7 +370,7 @@ components:
       properties:
         id:
           type: string
-          example: p-001
+          example: P001
         name:
           type: string
           example: Alice Martin
@@ -430,7 +430,7 @@ components:
       properties:
         patientId:
           type: string
-          example: p-001
+          example: P001
         slotId:
           type: string
           description: Required for `STANDARD`; ignored for `URGENCE`.
@@ -497,7 +497,7 @@ components:
       properties:
         patientId:
           type: string
-          example: p-001
+          example: P001
         location:
           $ref: '#/components/schemas/Location'
         priority:

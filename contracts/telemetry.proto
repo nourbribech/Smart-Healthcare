@@ -1,0 +1,48 @@
+// Medical telemetry & real-time alerts (gRPC, proto3).
+// Thresholds are illustrative (simulation only, not medical guidance).
+syntax = "proto3";
+
+package telemetry;
+
+service Telemetry {
+  // Client streaming: a sensor sends many Vitals, gets ONE summary when it stops.
+  rpc StreamVitals (stream Vital) returns (StreamSummary);
+
+  // Server streaming: a subscriber sends ONE filter, receives alerts for as long as it stays connected.
+  rpc SubscribeAlerts (AlertFilter) returns (stream Alert);
+
+  // Unary: one request, one response (classic function call).
+  rpc GetLatestVitals (PatientRef) returns (Vital);
+}
+
+message Vital {
+  string patient_id    = 1;
+  string device_id     = 2;
+  int32  heart_rate    = 3;  // bpm
+  int32  spo2          = 4;  // %
+  int32  systolic      = 5;  // mmHg
+  int32  diastolic     = 6;  // mmHg
+  double temperature   = 7;  // Celsius
+  bool   fall_detected = 8;
+  string timestamp     = 9;  // ISO-8601
+}
+
+message PatientRef    { string patient_id = 1; }
+message AlertFilter   { string patient_id = 1; Severity min_severity = 2; }  // empty patient_id = all patients
+message StreamSummary { int32 received = 1; int32 alerts_raised = 2; }
+
+enum Severity {
+  INFO     = 0;
+  WARNING  = 1;
+  CRITICAL = 2;
+}
+
+message Alert {
+  string   id         = 1;
+  string   patient_id = 2;
+  string   type       = 3;  // TACHYCARDIA, BRADYCARDIA, HYPOXIA, HYPERTENSION, FEVER, FALL
+  Severity severity   = 4;
+  string   message    = 5;
+  double   value      = 6;
+  string   timestamp  = 7;
+}

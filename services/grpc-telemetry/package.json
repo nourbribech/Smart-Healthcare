@@ -1,14 +1,14 @@
 {
   "name": "grpc-telemetry",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "gRPC service: medical telemetry streaming and real-time alerts",
+  "type": "module",
+  "main": "src/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "type":"module",
-  "start": "node src/index.js"
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1"
+  }
 }

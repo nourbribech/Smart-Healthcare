@@ -1,0 +1,98 @@
+"""
+Medical dashboard & health consolidation (GraphQL SDL).
+Patient data comes from this service; appointments come from the REST portal
+and live vitals from the gRPC telemetry service (consolidation layer).
+"""
+
+enum RiskLevel { LOW MEDIUM HIGH CRITICAL }
+enum Severity  { INFO WARNING CRITICAL }
+
+type Vital {
+  heartRate: Int!
+  spo2: Int!
+  systolic: Int
+  diastolic: Int
+  temperature: Float
+  timestamp: String!
+  "true if this measurement came live from the telemetry service"
+  live: Boolean!
+}
+
+type Alert {
+  id: ID!
+  patientId: ID!
+  type: String!
+  severity: Severity!
+  message: String!
+  timestamp: String!
+  acknowledged: Boolean!
+}
+
+type Medication {
+  drug: String!
+  dosage: String!
+  frequency: String!
+}
+
+type Appointment {
+  id: ID!
+  start: String!
+  doctorId: String!
+  type: String!
+  status: String!
+}
+
+type Patient {
+  id: ID!
+  fullName: String!
+  age: Int!
+  ward: String!
+  pathology: String!
+  risk: RiskLevel!
+  "The last N measurements, oldest first"
+  vitals(last: Int = 1): [Vital!]!
+  "Alerts, optionally only those at or after an ISO date"
+  alerts(since: String): [Alert!]!
+  treatment: [Medication!]!
+  "Fetched from the REST portal"
+  appointments: [Appointment!]!
+}
+
+type EmergencyBrief {
+  id: ID!
+  patient: Patient!
+  alert: Alert!
+  coverageOk: Boolean!
+  reimbursementRate: Int
+  appointmentId: String
+  ambulanceDispatchId: String
+  createdAt: String!
+  "OPEN or ACKNOWLEDGED"
+  status: String!
+}
+
+input EmergencyBriefInput {
+  patientId: ID!
+  alertId: ID!
+  alertType: String!
+  severity: Severity!
+  alertMessage: String!
+  coverageOk: Boolean!
+  reimbursementRate: Int
+  appointmentId: String
+  ambulanceDispatchId: String
+}
+
+type Query {
+  patient(id: ID!): Patient
+  patients(ward: String, pathology: String, risk: RiskLevel): [Patient!]!
+  emergencyBriefs(status: String): [EmergencyBrief!]!
+  emergencyBrief(id: ID!): EmergencyBrief
+}
+
+type Mutation {
+  "Called by the orchestrator at the end of the emergency workflow"
+  publishEmergencyBrief(input: EmergencyBriefInput!): EmergencyBrief!
+  acknowledgeBrief(id: ID!): EmergencyBrief!
+  acknowledgeAlert(id: ID!): Alert!
+}

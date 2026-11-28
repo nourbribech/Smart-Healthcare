@@ -1,12 +1,16 @@
 {
   "name": "graphql-dashboard",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "GraphQL service: medical dashboard consolidating patient data, REST appointments and gRPC vitals",
+  "type": "module",
+  "main": "src/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": ""
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.1.1"
+  }
 }

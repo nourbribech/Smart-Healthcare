@@ -1,0 +1,69 @@
+
+:root {
+  --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #6b7280; --border: #e2e5ea;
+  --accent: #1f6feb; --ok: #1a7f37; --warn: #b45309; --bad: #c62828;
+  font: 15px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4 { margin: 0.6em 0 0.4em; line-height: 1.25; }
+
+header {
+  display: flex; align-items: center; gap: 24px; padding: 10px 24px;
+  background: var(--card); border-bottom: 1px solid var(--border);
+}
+header nav { display: flex; gap: 4px; flex: 1; }
+header nav a { padding: 6px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+header nav a.active { background: #e8f0fe; color: var(--accent); font-weight: 600; }
+.who { color: var(--muted); display: flex; gap: 12px; align-items: center; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px; }
+main.narrow { max-width: 420px; margin-top: 10vh; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.narrow-form { max-width: 480px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; }
+.row.spread { justify-content: space-between; align-items: center; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); }
+button { font: inherit; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.danger { background: #fff; color: var(--bad); border-color: var(--bad); }
+button.link { background: none; border: none; color: var(--accent); padding: 0; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; background: #fafbfc; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover, tr.selected { background: #f0f5ff; }
+td.actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.slot { background: var(--card); color: var(--text); border: 1px solid var(--border); text-align: left; }
+.slot.selected { border-color: var(--accent); background: #e8f0fe; }
+
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #eef0f3; color: var(--muted); }
+.badge.CRITICAL, .badge.HIGH, .badge.status-FAILED { background: #fdecea; color: var(--bad); }
+.badge.WARNING, .badge.MEDIUM, .badge.status-DEGRADED { background: #fff4e5; color: var(--warn); }
+.badge.LOW, .badge.INFO, .badge.live, .badge.status-COMPLETED { background: #e6f4ea; color: var(--ok); }
+.badge.status-RUNNING { background: #e8f0fe; color: var(--accent); }
+
+.brief.CRITICAL { border-left: 4px solid var(--bad); }
+.brief.WARNING { border-left: 4px solid var(--warn); }
+.facts { display: flex; gap: 24px; list-style: none; padding: 0; margin: 4px 0 0; }
+
+.steps { margin: 6px 0 0; padding-left: 20px; }
+.steps li { margin: 2px 0; }
+.steps li.ok::marker { color: var(--ok); }
+.steps li.error { color: var(--bad); }
+.proto { display: inline-block; min-width: 64px; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.ok { color: var(--ok); }
+.error { color: var(--bad); }
+.muted { color: var(--muted); }
+pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all; }

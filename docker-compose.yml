@@ -1,0 +1,83 @@
+# One command starts the whole platform: docker compose up --build
+services:
+  soap-ehr:
+    build: { context: ., dockerfile: services/soap-ehr/Dockerfile }
+    ports: ["8001:8001"]
+    healthcheck: &health
+      test: ["CMD", "wget", "-qO-", "http://localhost:8001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rest-portal:
+    build: { context: ., dockerfile: services/rest-portal/Dockerfile }
+    ports: ["8002:8002"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://localhost:8002/health"]
+
+  grpc-telemetry:
+    build: { context: ., dockerfile: services/grpc-telemetry/Dockerfile }
+    ports: ["50051:50051"]
+
+  graphql-dashboard:
+    build: { context: ., dockerfile: services/graphql-dashboard/Dockerfile }
+    environment:
+      REST_URL: http://rest-portal:8002
+      GRPC_ADDR: grpc-telemetry:50051
+    ports: ["8003:8003"]
+    depends_on:
+      rest-portal: { condition: service_healthy }
+      grpc-telemetry: { condition: service_started }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://localhost:8003/health"]
+
+  orchestrator:
+    build: { context: ., dockerfile: services/orchestrator/Dockerfile }
+    environment:
+      REST_URL: http://rest-portal:8002
+      GRAPHQL_URL: http://graphql-dashboard:8003/graphql
+      SOAP_WSDL: http://soap-ehr:8001/ehr?wsdl
+      SOAP_ENDPOINT: http://soap-ehr:8001/ehr   # the WSDL says localhost: override it
+      GRPC_ADDR: grpc-telemetry:50051
+    ports: ["8004:8004"]
+    depends_on:
+      soap-ehr: { condition: service_healthy }
+      rest-portal: { condition: service_healthy }
+      graphql-dashboard: { condition: service_healthy }
+      grpc-telemetry: { condition: service_started }
+    restart: on-failure
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://localhost:8004/health"]
+
+  gateway:
+    build: { context: ., dockerfile: services/gateway/Dockerfile }
+    environment:
+      REST_URL: http://rest-portal:8002
+      SOAP_URL: http://soap-ehr:8001
+      GRAPHQL_URL: http://graphql-dashboard:8003
+      ORCH_URL: http://orchestrator:8004
+      GRPC_ADDR: grpc-telemetry:50051
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+    ports: ["8090:8090"]
+    depends_on:
+      orchestrator: { condition: service_healthy }
+
+  client:
+    build:
+      context: ./client
+      args: { VITE_API_URL: "http://localhost:8090" }
+    ports: ["3000:80"]
+    depends_on: [gateway]
+
+  # Not started by default. Run: docker compose --profile demo up sensor-sim
+  sensor-sim:
+    build: { context: ., dockerfile: services/sensor-sim/Dockerfile }
+    environment:
+      GRPC_ADDR: grpc-telemetry:50051
+      CRISIS_AFTER: 10
+    command: ["node", "src/index.js", "P001", "tachycardia"]
+    depends_on: [grpc-telemetry]
+    profiles: ["demo"]
